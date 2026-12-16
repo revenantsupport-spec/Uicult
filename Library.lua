@@ -681,19 +681,24 @@ function Library:LoadingScreen(config)
 
     local LoadingImage = Instance.new("ImageLabel")
     LoadingImage.Name = "LoadingCoreImage"
-    LoadingImage.Size = UDim2.new(0, 200, 0, 200)
-    LoadingImage.Position = UDim2.new(0.5, -100, 0.5, -160)
+    LoadingImage.Size = UDim2.new(0, 136, 0, 136)
+    LoadingImage.Position = UDim2.new(0.5, -68, 0.5, -98) -- just above the box
     LoadingImage.BackgroundTransparency = 1
     LoadingImage.Image = imageId
     LoadingImage.ImageTransparency = 0
     LoadingImage.ScaleType = Enum.ScaleType.Fit
     LoadingImage.ZIndex = 100
+    if ok then
+        -- trim the empty black border around the star
+        LoadingImage.ImageRectOffset = Vector2.new(102, 78)
+        LoadingImage.ImageRectSize = Vector2.new(436, 436)
+    end
     LoadingImage.Parent = LoadingGui
 
     -- Frame
     local LoaderFrame = Instance.new("Frame")
     LoaderFrame.Size = UDim2.new(0, 300, 0, 60)
-    LoaderFrame.Position = UDim2.new(0.5, -150, 0.5, 100)
+    LoaderFrame.Position = UDim2.new(0.5, -150, 0.5, 42)
     LoaderFrame.BackgroundColor3 = Theme.Default.DarkBorder
     LoaderFrame.BorderSizePixel = 0
     LoaderFrame.Parent = LoadingGui
@@ -717,30 +722,44 @@ function Library:LoadingScreen(config)
     TitleLabel.Font = Enum.Font.GothamBold
     TitleLabel.TextSize = 14
     TitleLabel.TextColor3 = Theme.Default.AccentColor
-    TitleLabel.Position = UDim2.new(0, 10, 0, 8)
-    TitleLabel.Size = UDim2.new(1, -20, 0, 15)
+    TitleLabel.Position = UDim2.new(0, 0, 0, 8)
+    TitleLabel.Size = UDim2.new(1, 0, 0, 15)
     TitleLabel.BackgroundTransparency = 1
-    TitleLabel.TextXAlignment = Enum.TextXAlignment.Left
+    TitleLabel.TextXAlignment = Enum.TextXAlignment.Center
     TitleLabel.Parent = Main
 
-    -- Hash bar text
-    local BarLabel = Instance.new("TextLabel")
-    BarLabel.Text = "[ ]"
-    BarLabel.Font = Theme.Default.Font
-    BarLabel.TextSize = 12
-    BarLabel.TextColor3 = Theme.Default.TextColor
-    BarLabel.Position = UDim2.new(0, 10, 0, 25)
-    BarLabel.Size = UDim2.new(1, -20, 0, 25)
-    BarLabel.BackgroundTransparency = 1
-    BarLabel.TextXAlignment = Enum.TextXAlignment.Left
-    BarLabel.Parent = Main
+    -- Loading bar: "[" and "]" stay at the edges, the hashes fill between them
+    local function barText(text, parent, position, size)
+        local label = Instance.new("TextLabel")
+        label.Text = text
+        label.Font = Theme.Default.Font
+        label.TextSize = 12
+        label.TextColor3 = Theme.Default.TextColor
+        label.BackgroundTransparency = 1
+        label.TextXAlignment = Enum.TextXAlignment.Left
+        label.Position = position
+        label.Size = size
+        label.Parent = parent
+        return label
+    end
+
+    local BAR_WIDTH = 260
+    barText("[", Main, UDim2.new(0, 10, 0, 30), UDim2.new(0, 8, 0, 18))
+    barText("]", Main, UDim2.new(1, -16, 0, 30), UDim2.new(0, 8, 0, 18))
+
+    local BarClip = Instance.new("Frame")
+    BarClip.Position = UDim2.new(0, 18, 0, 30)
+    BarClip.Size = UDim2.new(0, 0, 0, 18)
+    BarClip.BackgroundTransparency = 1
+    BarClip.ClipsDescendants = true
+    BarClip.Parent = Main
+
+    barText(string.rep("#", 80), BarClip, UDim2.new(0, 0, 0, 0), UDim2.new(0, BAR_WIDTH, 1, 0))
 
     task.spawn(function()
-        local hashes = ""
         local total_hashes = 24
         for i = 1, total_hashes do
-            hashes = hashes .. "#"
-            BarLabel.Text = "[" .. hashes .. string.rep(" ", total_hashes - i) .. "]"
+            BarClip.Size = UDim2.new(0, BAR_WIDTH * i / total_hashes, 0, 18)
             local delay = math.random(3, 10) / 100
             if i % 6 == 0 then delay = delay + 0.3 end
             task.wait(delay)
