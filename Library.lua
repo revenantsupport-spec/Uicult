@@ -650,7 +650,6 @@ function Library:LoadingScreen(config)
         callback = config.Callback or function() end
     end
 
-    -- ScreenGui to hold everything (Frames/ImageLabels cannot parent to CoreGui directly)
     local LoadingGui = Instance.new("ScreenGui")
     LoadingGui.Name = "UIcult_Loading"
     LoadingGui.ResetOnSpawn = false
@@ -658,7 +657,7 @@ function Library:LoadingScreen(config)
     LoadingGui.IgnoreGuiInset = true
     LoadingGui.Parent = game:GetService("CoreGui")
 
-    -- Centered PNG
+    -- PNG
     local pngUrl = "https://raw.githubusercontent.com/revenantsupport-spec/Uicult/main/pentagram.png"
     local imageId = "rbxassetid://11913904652"
 
@@ -669,9 +668,18 @@ function Library:LoadingScreen(config)
                 local imageData = game:HttpGet(pngUrl)
                 writefile(fileName, imageData)
             end
-            imageId = getcustomasset(fileName)
+            local custom = getcustomasset(fileName)
+            if type(custom) == "string" and #custom > 0 then
+                imageId = custom
+                print("[LoadingScreen] custom asset:", imageId)
+            else
+                print("[LoadingScreen] getcustomasset invalid, fallback")
+            end
+        else
+            print("[LoadingScreen] no writefile/getcustomasset, fallback")
         end
     end)
+    print("[LoadingScreen] imageId:", imageId)
 
     local LoadingImage = Instance.new("ImageLabel")
     LoadingImage.Name = "LoadingCoreImage"
@@ -684,7 +692,7 @@ function Library:LoadingScreen(config)
     LoadingImage.ZIndex = 100
     LoadingImage.Parent = LoadingGui
 
-    -- Loading frame below the PNG
+    -- Frame
     local LoaderFrame = Instance.new("Frame")
     LoaderFrame.Size = UDim2.new(0, 300, 0, 60)
     LoaderFrame.Position = UDim2.new(0.5, -150, 0.5, 100)
@@ -717,10 +725,24 @@ function Library:LoadingScreen(config)
     TitleLabel.TextXAlignment = Enum.TextXAlignment.Left
     TitleLabel.Parent = Main
 
+    -- Hash bar text
+    local BarLabel = Instance.new("TextLabel")
+    BarLabel.Text = "[ ]"
+    BarLabel.Font = Theme.Default.Font
+    BarLabel.TextSize = 12
+    BarLabel.TextColor3 = Theme.Default.TextColor
+    BarLabel.Position = UDim2.new(0, 10, 0, 25)
+    BarLabel.Size = UDim2.new(1, -20, 0, 25)
+    BarLabel.BackgroundTransparency = 1
+    BarLabel.TextXAlignment = Enum.TextXAlignment.Left
+    BarLabel.Parent = Main
+
     task.spawn(function()
-        -- Loading delay (no tweens — everything is already visible)
+        local hashes = ""
         local total_hashes = 24
         for i = 1, total_hashes do
+            hashes = hashes .. "#"
+            BarLabel.Text = "[" .. hashes .. string.rep(" ", total_hashes - i) .. "]"
             local delay = math.random(3, 10) / 100
             if i % 6 == 0 then delay = delay + 0.3 end
             task.wait(delay)
@@ -731,4 +753,5 @@ function Library:LoadingScreen(config)
         callback()
     end)
 end
+
 return Library
