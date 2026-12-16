@@ -650,12 +650,20 @@ function Library:LoadingScreen(config)
         callback = config.Callback or function() end
     end
 
-    local Holder = NotifyHolder
-    
+    -- Create a ScreenGui to hold the loading UI (Frames/ImageLabels cannot parent to CoreGui directly)
+    local LoadingGui = Utils:Create("ScreenGui", {
+        Name = "UIcult_Loading",
+        Parent = game.CoreGui,
+        ResetOnSpawn = false,
+        DisplayOrder = 999,
+        IgnoreGuiInset = true
+    })
 
+    -- Centered loading frame (optional: remove if you only want the PNG)
     local LoaderFrame = Utils:Create("Frame", {
-        Parent = game.CoreGui, 
-        Size = UDim2.new(1, 0, 0, 60),
+        Parent = LoadingGui,
+        Size = UDim2.new(0, 300, 0, 60),
+        Position = UDim2.new(0.5, -150, 0.5, 140), -- Below the centered PNG
         BackgroundColor3 = Theme.Default.DarkBorder,
         BorderSizePixel = 0,
         Transparency = 1
@@ -692,10 +700,9 @@ function Library:LoadingScreen(config)
         Transparency = 1
     })
 
-    -- Replace the text-based loading bar with an image label
-    -- First, try to load the PNG from a URL (adjust this URL to your PNG)
-    local pngUrl = "https://raw.githubusercontent.com/revenantsupport-spec/Uicult/main/pentagram.png" -- CHANGE THIS
-    local imageId = "rbxassetid://11913904652" -- fallback asset ID
+    -- Load the PNG
+    local pngUrl = "https://raw.githubusercontent.com/revenantsupport-spec/Uicult/main/pentagram.png"
+    local imageId = "rbxassetid://11913904652" -- fallback
 
     pcall(function()
         if writefile and getcustomasset then
@@ -708,33 +715,30 @@ function Library:LoadingScreen(config)
         end
     end)
 
-    -- Create the image label, centered on the screen
+    -- Centered PNG (parented to LoadingGui, NOT CoreGui directly)
     local LoadingImage = Utils:Create("ImageLabel", {
-        Parent = game.CoreGui, -- Parent directly to CoreGui so it's centered on the screen
+        Parent = LoadingGui,
         Name = "LoadingCoreImage",
-        Size = UDim2.new(0, 200, 0, 200), -- Adjust size as needed
-        Position = UDim2.new(0.5, -100, 0.5, -100), -- Center of screen
+        Size = UDim2.new(0, 200, 0, 200),
+        Position = UDim2.new(0.5, -100, 0.5, -160), -- Above the loading frame
         BackgroundTransparency = 1,
         Image = imageId,
-        ImageTransparency = 1, -- Start invisible for fade-in
+        ImageTransparency = 1,
         ScaleType = Enum.ScaleType.Fit,
         ZIndex = 100
     })
 
     task.spawn(function()
-        -- Fade in the loading UI and image
+        -- Fade in
         Utils:Tween(LoaderFrame, 0.4, {Transparency = 0})
         Utils:Tween(Accent, 0.4, {Transparency = 0})
         Utils:Tween(Main, 0.4, {Transparency = 0})
         Utils:Tween(TitleLabel, 0.4, {TextTransparency = 0})
         Utils:Tween(LoadingImage, 0.4, {ImageTransparency = 0})
 
-        -- Optional: Keep the loading bar animation but hide the text
-        local hashes = ""
+        -- Loading delay
         local total_hashes = 24
         for i = 1, total_hashes do
-            hashes = hashes .. "#"
-            -- BarLabel is removed, but we can still simulate the delay
             local delay = math.random(3, 10) / 100
             if i % 6 == 0 then delay = delay + 0.3 end
             task.wait(delay)
@@ -742,7 +746,7 @@ function Library:LoadingScreen(config)
 
         task.wait(0.3)
 
-        -- Fade out everything
+        -- Fade out
         Utils:Tween(LoaderFrame, 0.4, {Transparency = 1})
         Utils:Tween(Accent, 0.4, {Transparency = 1})
         Utils:Tween(Main, 0.4, {Transparency = 1})
@@ -750,8 +754,7 @@ function Library:LoadingScreen(config)
         Utils:Tween(LoadingImage, 0.4, {ImageTransparency = 1})
 
         task.wait(0.4)
-        LoaderFrame:Destroy()
-        LoadingImage:Destroy()
+        LoadingGui:Destroy()
 
         callback()
     end)
