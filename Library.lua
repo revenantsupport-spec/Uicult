@@ -661,24 +661,22 @@ function Library:LoadingScreen(config)
     local pngUrl = "https://raw.githubusercontent.com/revenantsupport-spec/Uicult/main/pentagram.png"
     local imageId = "rbxassetid://11913904652"
 
-    pcall(function()
-        if writefile and getcustomasset then
-            local fileName = "loading_core.png"
-            if not isfile(fileName) then
-                local imageData = game:HttpGet(pngUrl)
-                writefile(fileName, imageData)
-            end
-            local custom = getcustomasset(fileName)
-            if type(custom) == "string" and #custom > 0 then
-                imageId = custom
-                print("[LoadingScreen] custom asset:", imageId)
-            else
-                print("[LoadingScreen] getcustomasset invalid, fallback")
-            end
-        else
-            print("[LoadingScreen] no writefile/getcustomasset, fallback")
+    local ok, err = pcall(function()
+        assert(writefile and readfile and isfile and getcustomasset, "executor is missing a file function")
+
+        local fileName = "uicult_loading_v2.png"
+        local pngHeader = "\137PNG"
+
+        -- download if the file is missing OR is not really a PNG
+        if not isfile(fileName) or readfile(fileName):sub(1, 4) ~= pngHeader then
+            local data = game:HttpGet(pngUrl)
+            assert(data:sub(1, 4) == pngHeader, "download was not a PNG")
+            writefile(fileName, data)
         end
+
+        imageId = getcustomasset(fileName)
     end)
+    if not ok then warn("[LoadingScreen] PNG failed:", err) end
     print("[LoadingScreen] imageId:", imageId)
 
     local LoadingImage = Instance.new("ImageLabel")
