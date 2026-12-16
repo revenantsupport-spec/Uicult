@@ -651,9 +651,10 @@ function Library:LoadingScreen(config)
     end
 
     local Holder = NotifyHolder
+    
 
     local LoaderFrame = Utils:Create("Frame", {
-        Parent = Holder,
+        Parent = game.CoreGui, 
         Size = UDim2.new(1, 0, 0, 60),
         BackgroundColor3 = Theme.Default.DarkBorder,
         BorderSizePixel = 0,
@@ -693,7 +694,7 @@ function Library:LoadingScreen(config)
 
     -- Replace the text-based loading bar with an image label
     -- First, try to load the PNG from a URL (adjust this URL to your PNG)
-    local pngUrl = "https://raw.githubusercontent.com/revenantsupport-spec/Uicult/main/your_image.png" -- CHANGE THIS
+    local pngUrl = "https://raw.githubusercontent.com/revenantsupport-spec/Uicult/main/pentagram.png" -- CHANGE THIS
     local imageId = "rbxassetid://11913904652" -- fallback asset ID
 
     pcall(function()
