@@ -682,7 +682,7 @@ function Library:LoadingScreen(config)
     local LoadingImage = Instance.new("ImageLabel")
     LoadingImage.Name = "LoadingCoreImage"
     LoadingImage.Size = UDim2.new(0, 136, 0, 136)
-    LoadingImage.Position = UDim2.new(0.5, -68, 0.5, -85)
+    LoadingImage.Position = UDim2.new(0.5, -68, 0.5, -90) 
     LoadingImage.BackgroundTransparency = 1
     LoadingImage.Image = imageId
     LoadingImage.ImageTransparency = 0
