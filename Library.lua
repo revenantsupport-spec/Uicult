@@ -650,59 +650,17 @@ function Library:LoadingScreen(config)
         callback = config.Callback or function() end
     end
 
-    -- Create a ScreenGui to hold the loading UI (Frames/ImageLabels cannot parent to CoreGui directly)
-    local LoadingGui = Utils:Create("ScreenGui", {
-        Name = "UIcult_Loading",
-        Parent = game.CoreGui,
-        ResetOnSpawn = false,
-        DisplayOrder = 999,
-        IgnoreGuiInset = true
-    })
+    -- ScreenGui to hold everything (Frames/ImageLabels cannot parent to CoreGui directly)
+    local LoadingGui = Instance.new("ScreenGui")
+    LoadingGui.Name = "UIcult_Loading"
+    LoadingGui.ResetOnSpawn = false
+    LoadingGui.DisplayOrder = 999
+    LoadingGui.IgnoreGuiInset = true
+    LoadingGui.Parent = game:GetService("CoreGui")
 
-    -- Centered loading frame (optional: remove if you only want the PNG)
-    local LoaderFrame = Utils:Create("Frame", {
-        Parent = LoadingGui,
-        Size = UDim2.new(0, 300, 0, 60),
-        Position = UDim2.new(0.5, -150, 0.5, 140), -- Below the centered PNG
-        BackgroundColor3 = Theme.Default.DarkBorder,
-        BorderSizePixel = 0,
-        Transparency = 1
-    })
-
-    local Accent = Utils:Create("Frame", {
-        Parent = LoaderFrame,
-        Size = UDim2.new(1, -2, 1, -2),
-        Position = UDim2.new(0, 1, 0, 1),
-        BackgroundColor3 = Theme.Default.AccentColor,
-        BorderSizePixel = 0,
-        Transparency = 1
-    })
-
-    local Main = Utils:Create("Frame", {
-        Parent = Accent,
-        Size = UDim2.new(1, -2, 1, -2),
-        Position = UDim2.new(0, 1, 0, 1),
-        BackgroundColor3 = Theme.Default.MainColor,
-        BorderSizePixel = 0,
-        Transparency = 1
-    })
-
-    local TitleLabel = Utils:Create("TextLabel", {
-        Parent = Main,
-        Text = "INITIALIZING CORE...",
-        Font = Enum.Font.GothamBold,
-        TextSize = 14,
-        TextColor3 = Theme.Default.AccentColor,
-        Position = UDim2.new(0, 10, 0, 8),
-        Size = UDim2.new(1, -20, 0, 15),
-        BackgroundTransparency = 1,
-        TextXAlignment = Enum.TextXAlignment.Left,
-        Transparency = 1
-    })
-
-    -- Load the PNG
+    -- Centered PNG
     local pngUrl = "https://raw.githubusercontent.com/revenantsupport-spec/Uicult/main/pentagram.png"
-    local imageId = "rbxassetid://11913904652" -- fallback
+    local imageId = "rbxassetid://11913904652"
 
     pcall(function()
         if writefile and getcustomasset then
@@ -715,28 +673,52 @@ function Library:LoadingScreen(config)
         end
     end)
 
-    -- Centered PNG (parented to LoadingGui, NOT CoreGui directly)
-    local LoadingImage = Utils:Create("ImageLabel", {
-        Parent = LoadingGui,
-        Name = "LoadingCoreImage",
-        Size = UDim2.new(0, 200, 0, 200),
-        Position = UDim2.new(0.5, -100, 0.5, -160), -- Above the loading frame
-        BackgroundTransparency = 1,
-        Image = imageId,
-        ImageTransparency = 1,
-        ScaleType = Enum.ScaleType.Fit,
-        ZIndex = 100
-    })
+    local LoadingImage = Instance.new("ImageLabel")
+    LoadingImage.Name = "LoadingCoreImage"
+    LoadingImage.Size = UDim2.new(0, 200, 0, 200)
+    LoadingImage.Position = UDim2.new(0.5, -100, 0.5, -160)
+    LoadingImage.BackgroundTransparency = 1
+    LoadingImage.Image = imageId
+    LoadingImage.ImageTransparency = 0
+    LoadingImage.ScaleType = Enum.ScaleType.Fit
+    LoadingImage.ZIndex = 100
+    LoadingImage.Parent = LoadingGui
+
+    -- Loading frame below the PNG
+    local LoaderFrame = Instance.new("Frame")
+    LoaderFrame.Size = UDim2.new(0, 300, 0, 60)
+    LoaderFrame.Position = UDim2.new(0.5, -150, 0.5, 100)
+    LoaderFrame.BackgroundColor3 = Theme.Default.DarkBorder
+    LoaderFrame.BorderSizePixel = 0
+    LoaderFrame.Parent = LoadingGui
+
+    local Accent = Instance.new("Frame")
+    Accent.Size = UDim2.new(1, -2, 1, -2)
+    Accent.Position = UDim2.new(0, 1, 0, 1)
+    Accent.BackgroundColor3 = Theme.Default.AccentColor
+    Accent.BorderSizePixel = 0
+    Accent.Parent = LoaderFrame
+
+    local Main = Instance.new("Frame")
+    Main.Size = UDim2.new(1, -2, 1, -2)
+    Main.Position = UDim2.new(0, 1, 0, 1)
+    Main.BackgroundColor3 = Theme.Default.MainColor
+    Main.BorderSizePixel = 0
+    Main.Parent = Accent
+
+    local TitleLabel = Instance.new("TextLabel")
+    TitleLabel.Text = "INITIALIZING CORE..."
+    TitleLabel.Font = Enum.Font.GothamBold
+    TitleLabel.TextSize = 14
+    TitleLabel.TextColor3 = Theme.Default.AccentColor
+    TitleLabel.Position = UDim2.new(0, 10, 0, 8)
+    TitleLabel.Size = UDim2.new(1, -20, 0, 15)
+    TitleLabel.BackgroundTransparency = 1
+    TitleLabel.TextXAlignment = Enum.TextXAlignment.Left
+    TitleLabel.Parent = Main
 
     task.spawn(function()
-        -- Fade in
-        Utils:Tween(LoaderFrame, 0.4, {Transparency = 0})
-        Utils:Tween(Accent, 0.4, {Transparency = 0})
-        Utils:Tween(Main, 0.4, {Transparency = 0})
-        Utils:Tween(TitleLabel, 0.4, {TextTransparency = 0})
-        Utils:Tween(LoadingImage, 0.4, {ImageTransparency = 0})
-
-        -- Loading delay
+        -- Loading delay (no tweens — everything is already visible)
         local total_hashes = 24
         for i = 1, total_hashes do
             local delay = math.random(3, 10) / 100
@@ -745,19 +727,8 @@ function Library:LoadingScreen(config)
         end
 
         task.wait(0.3)
-
-        -- Fade out
-        Utils:Tween(LoaderFrame, 0.4, {Transparency = 1})
-        Utils:Tween(Accent, 0.4, {Transparency = 1})
-        Utils:Tween(Main, 0.4, {Transparency = 1})
-        Utils:Tween(TitleLabel, 0.4, {TextTransparency = 1})
-        Utils:Tween(LoadingImage, 0.4, {ImageTransparency = 1})
-
-        task.wait(0.4)
         LoadingGui:Destroy()
-
         callback()
     end)
 end
-
 return Library
