@@ -631,7 +631,7 @@ task.spawn(function()
             local fps = frames
             local stats = game:GetService("Stats")
             local ping = tonumber(string.format("%.0f", stats.Network.ServerStatsItem["Data Ping"]:GetValue()))
-            WLabel.Text = string.format("WoodyAddyv2 | %s | FPS: %d | Ping: %dms", os.date("%H:%M:%S"), fps, ping)
+            WLabel.Text = string.format("Vanta | %s | FPS: %d | Ping: %dms", os.date("%H:%M:%S"), fps, ping)
             local textSize = game:GetService("TextService"):GetTextSize(WLabel.Text, WLabel.TextSize, WLabel.Font, Vector2.new(1000, 1000))
             WatermarkFrame.Size = UDim2.new(0, textSize.X + 24, 0, 22)
             frames = 0
